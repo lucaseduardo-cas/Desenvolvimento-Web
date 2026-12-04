@@ -29,6 +29,8 @@ export default function Layout() {
             </>
           )}
           <NavLink to="/carros" className={linkClass}>Veículos</NavLink>
+          <NavLink to="/ordens-servico" className={linkClass}>Ordens de Serviço</NavLink>
+          <NavLink to="/itens-servico" className={linkClass}>Peças / Serviços</NavLink>
 
           <div className="ml-auto flex items-center gap-3">
             {sessao && <span className="text-sm text-blue-100">Olá, {sessao.nome}</span>}

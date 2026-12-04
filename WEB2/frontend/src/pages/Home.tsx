@@ -7,7 +7,7 @@ export default function Home() {
   return (
     <div className="rounded-lg bg-white p-8 text-center shadow">
       <h1 className="mb-2 text-3xl font-bold text-blue-600">Bem-vindo ao sistema!</h1>
-      <p className="mb-6 text-gray-600">Gerencie usuários, permissões e veículos.</p>
+      <p className="mb-6 text-gray-600">Gerencie veículos, ordens de serviço, peças e serviços da oficina.</p>
       <div className="flex flex-wrap justify-center gap-3">
         {temPapel("ADMIN") && (
           <>
@@ -21,6 +21,9 @@ export default function Home() {
         )}
         <Link to="/carros" className={`${botaoLink} bg-gray-600 hover:bg-gray-700`}>
           Veículos
+        </Link>
+        <Link to="/ordens-servico" className={`${botaoLink} bg-green-600 hover:bg-green-700`}>
+          Ordens de Serviço
         </Link>
       </div>
     </div>

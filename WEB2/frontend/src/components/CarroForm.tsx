@@ -1,5 +1,5 @@
 import { type FormEvent, useState, useEffect } from "react";
-import api from "../services/api";
+import api, { mensagemDeErro } from "../services/api";
 import type { Carro } from "../types/Carro";
 import Botao from "./Botao";
 
@@ -43,7 +43,7 @@ export default function CarroForm({ onCarroSalvo, carroEditando, onCancelar }: C
       }
       onCarroSalvo();
     } catch (error) {
-      alert("Não foi possível salvar o veículo! Verifique se a placa já está cadastrada.");
+      alert(mensagemDeErro(error, "Não foi possível salvar o veículo! Verifique se a placa já está cadastrada."));
     }
   }
 

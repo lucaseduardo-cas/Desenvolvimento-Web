@@ -9,6 +9,8 @@ import UsuarioPermissoesPage from "./pages/UsuarioPermissoesPage";
 import PermissoesPage from "./pages/PermissoesPage";
 import PermissaoDetailPage from "./pages/PermissaoDetailPage";
 import CarrosPage from "./pages/CarrosPage";
+import OrdensServicoPage from "./pages/OrdensServicoPage";
+import ItensServicoPage from "./pages/ItensServicoPage";
 
 const soAdmin = (pagina: React.ReactNode) => <RequireAuth papel="ADMIN">{pagina}</RequireAuth>;
 
@@ -20,6 +22,8 @@ export default function App() {
       <Route element={<RequireAuth><Layout /></RequireAuth>}>
         <Route path="/" element={<Home />} />
         <Route path="/carros" element={<CarrosPage />} />
+        <Route path="/ordens-servico" element={<OrdensServicoPage />} />
+        <Route path="/itens-servico" element={<ItensServicoPage />} />
 
         <Route path="/usuarios" element={soAdmin(<UsuariosPage />)} />
         <Route path="/usuarios/:id" element={soAdmin(<UsuarioDetailPage />)} />

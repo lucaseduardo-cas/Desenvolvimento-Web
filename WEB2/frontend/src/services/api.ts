@@ -27,4 +27,12 @@ api.interceptors.response.use(
   }
 );
 
+/** Extrai a mensagem enviada pelo back-end ({ erro: "..." }) ou usa um texto padrão. */
+export function mensagemDeErro(erro: unknown, padrao: string): string {
+  if (axios.isAxiosError(erro) && typeof erro.response?.data?.erro === "string") {
+    return erro.response.data.erro;
+  }
+  return padrao;
+}
+
 export default api;
