@@ -1,20 +1,19 @@
 import { useCallback, useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import api, { mensagemDeErro } from "../services/api";
 import { obterSessao } from "../services/auth";
 import type { Usuario } from "../types/Usuario";
+import type { Permissao } from "../types/Permissao";
 import UsuarioForm, { type DadosUsuario } from "../components/UsuarioForm";
-import Botao from "../components/Botao";
+import UsuarioLista from "../components/UsuarioLista";
 import Aviso, { type AvisoTipo } from "../components/Aviso";
 import { useConfirmacao } from "../hooks/useConfirmacao";
 
-const coresPerfil: Record<string, string> = {
-  ADMIN: "bg-purple-100 text-purple-800",
-  USER: "bg-gray-100 text-gray-700",
-};
 
 export default function UsuariosPage() {
   const [usuarios, setUsuarios] = useState<Usuario[]>([]);
   const [editando, setEditando] = useState<Usuario | null>(null);
+  const [perfis, setPerfis] = useState<Permissao[]>([]);
   const [aviso, setAviso] = useState<AvisoTipo>(null);
   const fecharAviso = useCallback(() => setAviso(null), []);
   const { modalConfirmacao, pedirConfirmacao } = useConfirmacao();
@@ -26,6 +25,7 @@ export default function UsuariosPage() {
 
   useEffect(() => {
     carregarUsuarios();
+    api.get<Permissao[]>("/permissoes").then((res) => setPerfis(res.data));
   }, []);
 
   async function enviar(dados: DadosUsuario): Promise<boolean> {
@@ -82,51 +82,29 @@ export default function UsuariosPage() {
 
   return (
     <div>
-      <h1 className="mb-4 text-2xl font-bold text-gray-800">Equipe da Oficina</h1>
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+        <h1 className="text-2xl font-bold text-gray-800">Equipe da Oficina</h1>
+        <Link to="/permissoes" className="text-sm font-medium text-blue-600 hover:underline">
+          Gerenciar perfis de acesso →
+        </Link>
+      </div>
 
       <Aviso aviso={aviso} onFechar={fecharAviso} />
 
       <UsuarioForm
         key={editando?.id ?? "novo"}
         usuarioEditando={editando}
+        perfisDisponiveis={perfis}
         onEnviar={enviar}
         onCancelar={() => setEditando(null)}
       />
 
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-        {usuarios.map((usuario) => {
-          const ehVoce = usuario.username === usernameLogado;
-          return (
-          <div key={usuario.id} className="flex flex-col justify-between rounded-lg bg-white p-4 shadow">
-            <div className="mb-4">
-              <div className="flex items-center gap-2">
-                <h2 className="text-lg font-semibold text-gray-800">{usuario.nome}</h2>
-                {ehVoce && (
-                  <span className="rounded-full bg-blue-100 px-2 py-0.5 text-xs font-medium text-blue-700">Você</span>
-                )}
-              </div>
-              <p className="mb-2 text-sm font-medium text-blue-700">{usuario.cargo ?? "Sem cargo"}</p>
-              <p className="text-sm text-gray-500">Login: {usuario.username}</p>
-              {usuario.email && <p className="text-sm text-gray-500">{usuario.email}</p>}
-              <div className="mt-2 flex flex-wrap gap-1">
-                {usuario.permissoes?.map((p) => (
-                  <span
-                    key={p.id}
-                    className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${coresPerfil[p.nome] ?? "bg-gray-100 text-gray-700"}`}
-                  >
-                    {p.nome}
-                  </span>
-                ))}
-              </div>
-            </div>
-            <div className="flex gap-2">
-              <Botao variante="neutro" onClick={() => setEditando(usuario)}>Editar</Botao>
-              {!ehVoce && <Botao variante="perigo" onClick={() => excluir(usuario)}>Excluir</Botao>}
-            </div>
-          </div>
-          );
-        })}
-      </div>
+      <UsuarioLista
+        usuarios={usuarios}
+        usernameLogado={usernameLogado}
+        onEditar={setEditando}
+        onExcluir={excluir}
+      />
 
       {modalConfirmacao}
     </div>

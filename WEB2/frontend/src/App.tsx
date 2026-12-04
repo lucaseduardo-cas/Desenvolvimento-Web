@@ -4,6 +4,7 @@ import RequireAuth from "./components/RequireAuth";
 import LoginPage from "./pages/LoginPage";
 import Home from "./pages/Home";
 import UsuariosPage from "./pages/UsuariosPage";
+import PermissoesPage from "./pages/PermissoesPage";
 import ClientesPage from "./pages/ClientesPage";
 import OrdensServicoPage from "./pages/OrdensServicoPage";
 
@@ -23,6 +24,7 @@ export default function App() {
       <Route element={<RequireAuth><Layout /></RequireAuth>}>
         <Route path="/" element={<Home />} />
         <Route path="/usuarios" element={soAdmin(<UsuariosPage />)} />
+        <Route path="/permissoes" element={soAdmin(<PermissoesPage />)} />
         <Route path="/clientes" element={<ClientesPage />} />
         <Route path="/ordens-servico" element={<OrdensServicoPage />} />
 
@@ -30,7 +32,7 @@ export default function App() {
         <Route path="/carros" element={<Redirecionar para="/clientes" />} />
         <Route path="/itens-servico" element={<Redirecionar para="/ordens-servico" />} />
         <Route path="/usuarios/:id" element={<Navigate to="/usuarios" replace />} />
-        <Route path="/permissoes/*" element={<Navigate to="/usuarios" replace />} />
+        <Route path="/permissoes/:id" element={<Navigate to="/permissoes" replace />} />
         <Route path="/atribuir-permissoes" element={<Navigate to="/usuarios" replace />} />
 
         <Route

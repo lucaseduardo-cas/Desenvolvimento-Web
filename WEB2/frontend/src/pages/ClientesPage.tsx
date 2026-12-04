@@ -3,14 +3,11 @@ import api, { mensagemDeErro } from "../services/api";
 import type { Cliente } from "../types/Cliente";
 import type { Carro } from "../types/Carro";
 import ClienteForm, { type DadosCliente } from "../components/ClienteForm";
-import VeiculoForm, { type DadosVeiculo } from "../components/VeiculoForm";
-import Botao from "../components/Botao";
+import { type DadosVeiculo } from "../components/VeiculoForm";
+import ClienteLista from "../components/ClienteLista";
+import { type FormVeiculo } from "../components/ClienteCard";
 import Aviso, { type AvisoTipo } from "../components/Aviso";
 import { useConfirmacao } from "../hooks/useConfirmacao";
-import { formatarCpf, mascararTelefone } from "../utils/formato";
-
-/** Qual formulário de veículo está aberto (no máximo um por vez) */
-type FormVeiculo = { clienteId: number; veiculo: Carro | null } | null;
 
 export default function ClientesPage() {
   const [clientes, setClientes] = useState<Cliente[]>([]);
@@ -169,85 +166,19 @@ export default function ClientesPage() {
         aria-label="Buscar cliente"
       />
 
-      {clientesFiltrados.length === 0 && (
-        <p className="text-gray-500">{clientes.length === 0 ? "Nenhum cliente cadastrado." : "Nenhum cliente encontrado."}</p>
-      )}
-
-      <div className="grid gap-4 lg:grid-cols-2">
-        {clientesFiltrados.map((cliente) => {
-          const veiculos = veiculosPorCliente.get(cliente.id) ?? [];
-          const formAberto = formVeiculo?.clienteId === cliente.id;
-          return (
-            <section key={cliente.id} className="rounded-lg bg-white p-4 shadow" aria-label={`Cliente ${cliente.nome}`}>
-              <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
-                <div>
-                  <h2 className="text-lg font-semibold text-gray-800">{cliente.nome}</h2>
-                  <p className="text-sm text-gray-500">CPF: {formatarCpf(cliente.cpf)}</p>
-                  {cliente.telefone && <p className="text-sm text-gray-500">Telefone: {mascararTelefone(cliente.telefone)}</p>}
-                  {cliente.endereco && <p className="text-sm text-gray-500">{cliente.endereco}</p>}
-                </div>
-                <div className="flex gap-2">
-                  <Botao variante="neutro" onClick={() => setEditando(cliente)}>Editar</Botao>
-                  <Botao variante="perigo" onClick={() => excluirCliente(cliente)}>Excluir</Botao>
-                </div>
-              </div>
-
-              <div className="border-t border-gray-200 pt-3">
-                <div className="mb-2 flex items-center justify-between">
-                  <h3 className="text-sm font-semibold text-gray-700">Veículos ({veiculos.length})</h3>
-                  {!(formAberto && !formVeiculo?.veiculo) && (
-                    <Botao variante="sucesso" onClick={() => setFormVeiculo({ clienteId: cliente.id, veiculo: null })}>
-                      + Adicionar Veículo
-                    </Botao>
-                  )}
-                </div>
-
-                {veiculos.length === 0 && !formAberto && (
-                  <p className="text-sm text-gray-500">Nenhum veículo cadastrado para este cliente.</p>
-                )}
-
-                <ul className="divide-y divide-gray-100">
-                  {veiculos.map((v) =>
-                    formVeiculo?.veiculo?.id === v.id ? (
-                      <li key={v.id}>
-                        <VeiculoForm
-                          clienteId={cliente.id}
-                          clientes={clientes}
-                          veiculoEditando={v}
-                          onEnviar={enviarVeiculo}
-                          onCancelar={() => setFormVeiculo(null)}
-                        />
-                      </li>
-                    ) : (
-                      <li key={v.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
-                        <span className="text-sm text-gray-800">
-                          <strong>{v.marca} {v.modelo}</strong> · {v.ano} ·{" "}
-                          <span className="font-mono">{v.placa}</span>
-                        </span>
-                        <span className="flex gap-2">
-                          <Botao variante="neutro" onClick={() => setFormVeiculo({ clienteId: cliente.id, veiculo: v })}>
-                            Editar
-                          </Botao>
-                          <Botao variante="perigo" onClick={() => excluirVeiculo(v)}>Excluir</Botao>
-                        </span>
-                      </li>
-                    )
-                  )}
-                </ul>
-
-                {formAberto && !formVeiculo?.veiculo && (
-                  <VeiculoForm
-                    clienteId={cliente.id}
-                    clientes={clientes}
-                    onEnviar={enviarVeiculo}
-                    onCancelar={() => setFormVeiculo(null)}
-                  />
-                )}
-              </div>
-            </section>
-          );
-        })}
-      </div>
+      <ClienteLista
+        clientes={clientesFiltrados}
+        todosClientes={clientes}
+        veiculosPorCliente={veiculosPorCliente}
+        formVeiculo={formVeiculo}
+        vazio={clientes.length === 0 ? "Nenhum cliente cadastrado." : "Nenhum cliente encontrado."}
+        onEditar={setEditando}
+        onExcluir={excluirCliente}
+        onAbrirFormVeiculo={(clienteId, veiculo) => setFormVeiculo({ clienteId, veiculo })}
+        onFecharFormVeiculo={() => setFormVeiculo(null)}
+        onEnviarVeiculo={enviarVeiculo}
+        onExcluirVeiculo={excluirVeiculo}
+      />
 
       {modalConfirmacao}
     </div>

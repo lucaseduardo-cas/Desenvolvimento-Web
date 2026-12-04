@@ -1,5 +1,6 @@
 import { type FormEvent, useState } from "react";
-import { CARGOS, PERFIS, type Usuario } from "../types/Usuario";
+import { CARGOS, type Usuario } from "../types/Usuario";
+import type { Permissao } from "../types/Permissao";
 import Botao from "./Botao";
 
 const campo =
@@ -17,12 +18,13 @@ export interface DadosUsuario {
 
 interface UsuarioFormProps {
   usuarioEditando?: Usuario | null;
+  perfisDisponiveis: Permissao[]; // vindos de GET /api/permissoes
   /** Devolve true quando salvou (o formulário de cadastro é limpo) */
   onEnviar: (dados: DadosUsuario) => Promise<boolean>;
   onCancelar?: () => void;
 }
 
-export default function UsuarioForm({ usuarioEditando, onEnviar, onCancelar }: UsuarioFormProps) {
+export default function UsuarioForm({ usuarioEditando, perfisDisponiveis, onEnviar, onCancelar }: UsuarioFormProps) {
   const [nome, setNome] = useState(usuarioEditando?.nome ?? "");
   const [username, setUsername] = useState(usuarioEditando?.username ?? "");
   const [email, setEmail] = useState(usuarioEditando?.email ?? "");
@@ -104,14 +106,14 @@ export default function UsuarioForm({ usuarioEditando, onEnviar, onCancelar }: U
         <fieldset>
           <legend className={rotulo}>Perfis de acesso</legend>
           <div className="flex flex-col gap-1 pt-1">
-            {PERFIS.map((p) => (
-              <label key={p.nome} className="flex items-center gap-2 text-sm">
+            {perfisDisponiveis.map((p) => (
+              <label key={p.id} className="flex items-center gap-2 text-sm">
                 <input
                   type="checkbox"
                   checked={perfis.includes(p.nome)}
                   onChange={() => alternarPerfil(p.nome)}
                 />
-                {p.rotulo}
+                {p.nome} - {p.descricao}
               </label>
             ))}
           </div>

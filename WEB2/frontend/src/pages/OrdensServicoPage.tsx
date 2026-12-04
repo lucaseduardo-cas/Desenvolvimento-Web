@@ -6,13 +6,10 @@ import type { Cliente } from "../types/Cliente";
 import type { MembroEquipe } from "../types/Usuario";
 import { STATUS_OS, type OrdemServico, type StatusOS } from "../types/OrdemServico";
 import OrdemServicoForm, { type DadosOrdem } from "../components/OrdemServicoForm";
-import ItensOrdemServico from "../components/ItensOrdemServico";
-import StatusBadge from "../components/StatusBadge";
-import Botao from "../components/Botao";
+import OrdemServicoLista from "../components/OrdemServicoLista";
 import Aviso, { type AvisoTipo } from "../components/Aviso";
 import { useConfirmacao } from "../hooks/useConfirmacao";
 import { type AlteracoesItens, sincronizarItens } from "../services/itensServico";
-import { formatarCpf, formatarData, formatarMoeda } from "../utils/formato";
 
 export default function OrdensServicoPage() {
   const [searchParams] = useSearchParams();
@@ -159,76 +156,24 @@ export default function OrdensServicoPage() {
         ))}
       </div>
 
-      {ordensFiltradas.length === 0 && <p className="text-gray-500">Nenhuma ordem de serviço encontrada.</p>}
-
-      <div className="space-y-4">
-        {ordensFiltradas.map((os) => (
-          <article key={os.id} className="rounded-lg bg-white p-4 shadow" aria-label={`OS #${os.id}`}>
-            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-              <div className="flex flex-wrap items-center gap-2">
-                <h2 className="text-lg font-semibold text-gray-800">OS #{os.id}</h2>
-                <StatusBadge status={os.status} />
-                <span className="text-sm text-gray-500">aberta em {formatarData(os.dataAbertura)}</span>
-              </div>
-              <span className="text-2xl font-bold text-green-700">{formatarMoeda(os.valorTotal)}</span>
-            </div>
-
-            <dl className="mb-3 grid gap-3 text-sm md:grid-cols-3">
-              <div>
-                <dt className="text-xs font-semibold uppercase text-gray-500">Cliente</dt>
-                <dd className="text-gray-800">{os.carro.cliente.nome}</dd>
-                <dd className="text-gray-500">CPF {formatarCpf(os.carro.cliente.cpf)}</dd>
-              </div>
-              <div>
-                <dt className="text-xs font-semibold uppercase text-gray-500">Veículo</dt>
-                <dd className="text-gray-800">{os.carro.marca} {os.carro.modelo} ({os.carro.ano})</dd>
-                <dd className="font-mono text-gray-500">{os.carro.placa}</dd>
-              </div>
-              <div>
-                <dt className="text-xs font-semibold uppercase text-gray-500">Mecânico responsável</dt>
-                <dd className="text-gray-800">{os.mecanico?.nome ?? "Não atribuído"}</dd>
-                {os.mecanico && <dd className="text-gray-500">{os.mecanico.cargo}</dd>}
-              </div>
-            </dl>
-
-            <p className="mb-3 rounded-md bg-gray-50 px-3 py-2 text-sm text-gray-700">
-              <span className="font-semibold">Problema: </span>{os.descricaoProblema}
-            </p>
-
-            <div className="flex flex-wrap items-center gap-2">
-              {editando?.id === os.id ? (
-                <span className="rounded-md bg-amber-50 px-3 py-1.5 text-sm text-amber-800">
-                  Itens em edição no formulário acima
-                </span>
-              ) : (
-                <Botao
-                  onClick={() => setItensAbertos(itensAbertos === os.id ? null : os.id)}
-                  aria-expanded={itensAbertos === os.id}
-                >
-                  {itensAbertos === os.id ? "Fechar Itens / Peças" : "Gerenciar Itens / Peças"}
-                </Botao>
-              )}
-              <Botao variante="neutro" onClick={() => { setEditando(os); window.scrollTo({ top: 0, behavior: "smooth" }); }}>
-                Editar
-              </Botao>
-              <Botao variante="perigo" onClick={() => excluir(os)}>Excluir</Botao>
-            </div>
-
-            {itensAbertos === os.id && editando?.id !== os.id && (
-              <ItensOrdemServico
-                key={versaoItens}
-                ordem={os}
-                pedirConfirmacao={pedirConfirmacao}
-                onAlterado={(msg) => {
-                  setAviso({ tipo: "sucesso", texto: msg });
-                  carregarOrdens(); // traz o valorTotal recalculado
-                }}
-                onErro={(msg) => setAviso({ tipo: "erro", texto: msg })}
-              />
-            )}
-          </article>
-        ))}
-      </div>
+      <OrdemServicoLista
+        ordens={ordensFiltradas}
+        idEmEdicao={editando?.id ?? null}
+        idItensAbertos={itensAbertos}
+        versaoItens={versaoItens}
+        onAlternarItens={(os) => setItensAbertos(itensAbertos === os.id ? null : os.id)}
+        onEditar={(os) => {
+          setEditando(os);
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }}
+        onExcluir={excluir}
+        pedirConfirmacao={pedirConfirmacao}
+        onItensAlterados={(msg) => {
+          setAviso({ tipo: "sucesso", texto: msg });
+          carregarOrdens(); // traz o valorTotal recalculado
+        }}
+        onErro={(msg) => setAviso({ tipo: "erro", texto: msg })}
+      />
 
       {modalConfirmacao}
     </div>
