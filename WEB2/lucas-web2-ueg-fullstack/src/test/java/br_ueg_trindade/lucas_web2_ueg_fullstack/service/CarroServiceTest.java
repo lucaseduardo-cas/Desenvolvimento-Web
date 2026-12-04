@@ -2,6 +2,7 @@ package br_ueg_trindade.lucas_web2_ueg_fullstack.service;
 
 import br_ueg_trindade.lucas_web2_ueg_fullstack.model.Carro;
 import br_ueg_trindade.lucas_web2_ueg_fullstack.repository.CarroRepository;
+import br_ueg_trindade.lucas_web2_ueg_fullstack.repository.OrdemServicoRepository;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -20,6 +21,9 @@ class CarroServiceTest {
 
     @Mock
     private CarroRepository carroRepository;
+
+    @Mock
+    private OrdemServicoRepository ordemServicoRepository;
 
     @InjectMocks
     private CarroService carroService;
@@ -67,5 +71,25 @@ class CarroServiceTest {
 
         assertThrows(RuntimeException.class, () -> carroService.buscarPorId(99L));
         verify(carroRepository, times(1)).findById(99L);
+    }
+
+    @Test
+    @DisplayName("Não deve excluir carro com ordem de serviço vinculada")
+    void naoDeveExcluirCarroComOrdemServico() {
+        when(ordemServicoRepository.existsByCarroId(1L)).thenReturn(true);
+
+        IllegalArgumentException erro = assertThrows(IllegalArgumentException.class, () -> carroService.excluir(1L));
+        assertEquals("Não é possível excluir um veículo que possui ordens de serviço vinculadas.", erro.getMessage());
+        verify(carroRepository, never()).deleteById(any());
+    }
+
+    @Test
+    @DisplayName("Deve excluir carro sem ordem de serviço vinculada")
+    void deveExcluirCarroSemOrdemServico() {
+        when(ordemServicoRepository.existsByCarroId(2L)).thenReturn(false);
+
+        carroService.excluir(2L);
+
+        verify(carroRepository, times(1)).deleteById(2L);
     }
 }

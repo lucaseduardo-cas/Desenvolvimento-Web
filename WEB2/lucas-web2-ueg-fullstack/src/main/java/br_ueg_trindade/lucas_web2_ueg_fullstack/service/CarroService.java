@@ -2,6 +2,7 @@ package br_ueg_trindade.lucas_web2_ueg_fullstack.service;
 
 import br_ueg_trindade.lucas_web2_ueg_fullstack.model.Carro;
 import br_ueg_trindade.lucas_web2_ueg_fullstack.repository.CarroRepository;
+import br_ueg_trindade.lucas_web2_ueg_fullstack.repository.OrdemServicoRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import java.util.List;
@@ -12,6 +13,9 @@ public class CarroService {
 
     @Autowired
     private CarroRepository carroRepository;
+
+    @Autowired
+    private OrdemServicoRepository ordemServicoRepository;
 
     public List<Carro> listarTodos() {
         return carroRepository.findAll();
@@ -49,6 +53,10 @@ public class CarroService {
     }
 
     public void excluir(Long id) {
+        if (ordemServicoRepository.existsByCarroId(id)) {
+            throw new IllegalArgumentException(
+                    "Não é possível excluir um veículo que possui ordens de serviço vinculadas.");
+        }
         carroRepository.deleteById(id);
     }
 }
