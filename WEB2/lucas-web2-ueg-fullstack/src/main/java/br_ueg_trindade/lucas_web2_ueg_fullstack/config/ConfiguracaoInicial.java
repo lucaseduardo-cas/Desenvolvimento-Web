@@ -26,9 +26,9 @@ public class ConfiguracaoInicial {
         return args -> {
             // ---------- Perfis de acesso ----------
             Permissao admin = permissoes.findByNome("ADMIN")
-                    .orElseGet(() -> permissoes.save(new Permissao("ADMIN", "Acesso total")));
+                    .orElseGet(() -> permissoes.save(new Permissao("ADMIN", "Acesso Total")));
             Permissao user = permissoes.findByNome("USER")
-                    .orElseGet(() -> permissoes.save(new Permissao("USER", "Acesso operacional")));
+                    .orElseGet(() -> permissoes.save(new Permissao("USER", "Acesso Operacional")));
 
             // ---------- Equipe da oficina ----------
             Usuario carlos = criarUsuario(usuarios, encoder, "Carlos Gerente", "admin", "admin123",
