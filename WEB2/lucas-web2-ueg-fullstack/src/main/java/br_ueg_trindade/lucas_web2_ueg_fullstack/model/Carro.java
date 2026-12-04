@@ -1,9 +1,6 @@
 package br_ueg_trindade.lucas_web2_ueg_fullstack.model;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
+import jakarta.persistence.*;
 
 @Entity
 public class Carro {
@@ -15,6 +12,11 @@ public class Carro {
     private Integer ano;
     private String placa;
 
+    /** Dono do veículo (1 cliente : N veículos) */
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "cliente_id")
+    private Cliente cliente;
+
     public Carro() {}
 
     public Carro(String marca, String modelo, Integer ano, String placa) {
@@ -22,6 +24,11 @@ public class Carro {
         this.modelo = modelo;
         this.ano = ano;
         this.placa = placa;
+    }
+
+    public Carro(String marca, String modelo, Integer ano, String placa, Cliente cliente) {
+        this(marca, modelo, ano, placa);
+        this.cliente = cliente;
     }
 
     public Long getId() { return id; }
@@ -34,4 +41,6 @@ public class Carro {
     public void setAno(Integer ano) { this.ano = ano; }
     public String getPlaca() { return placa; }
     public void setPlaca(String placa) { this.placa = placa; }
+    public Cliente getCliente() { return cliente; }
+    public void setCliente(Cliente cliente) { this.cliente = cliente; }
 }

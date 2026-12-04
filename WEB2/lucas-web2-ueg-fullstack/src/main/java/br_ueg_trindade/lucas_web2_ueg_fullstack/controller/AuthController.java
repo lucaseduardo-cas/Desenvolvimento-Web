@@ -27,5 +27,5 @@ public class AuthController {
 
     public record LoginRequest(String username, String senha) {}
 
-    public record LoginResposta(String token, String nome, List<String> permissoes) {}
+    public record LoginResposta(String token, String nome, String username, List<String> permissoes) {}
 }

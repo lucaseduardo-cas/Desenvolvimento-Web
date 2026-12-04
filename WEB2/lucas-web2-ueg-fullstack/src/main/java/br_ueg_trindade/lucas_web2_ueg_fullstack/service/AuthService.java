@@ -33,6 +33,6 @@ public class AuthService {
                 .map(Permissao::getNome)
                 .toList();
 
-        return new LoginResposta(jwtUtil.gerarToken(usuario), usuario.getNome(), permissoes);
+        return new LoginResposta(jwtUtil.gerarToken(usuario), usuario.getNome(), usuario.getUsername(), permissoes);
     }
 }

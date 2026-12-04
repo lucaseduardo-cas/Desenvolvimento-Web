@@ -25,13 +25,19 @@ public class OrdemServico {
     @JoinColumn(name = "carro_id")
     private Carro carro;
 
+    /** Funcionário responsável pelo serviço */
+    @ManyToOne
+    @JoinColumn(name = "mecanico_id")
+    private Usuario mecanico;
+
     public OrdemServico() {}
 
-    public OrdemServico(LocalDate dataAbertura, String descricaoProblema, String status, Carro carro) {
+    public OrdemServico(LocalDate dataAbertura, String descricaoProblema, String status, Carro carro, Usuario mecanico) {
         this.dataAbertura = dataAbertura;
         this.descricaoProblema = descricaoProblema;
         this.status = status;
         this.carro = carro;
+        this.mecanico = mecanico;
     }
 
     public Long getId() { return id; }
@@ -46,4 +52,6 @@ public class OrdemServico {
     public void setValorTotal(BigDecimal valorTotal) { this.valorTotal = valorTotal; }
     public Carro getCarro() { return carro; }
     public void setCarro(Carro carro) { this.carro = carro; }
+    public Usuario getMecanico() { return mecanico; }
+    public void setMecanico(Usuario mecanico) { this.mecanico = mecanico; }
 }

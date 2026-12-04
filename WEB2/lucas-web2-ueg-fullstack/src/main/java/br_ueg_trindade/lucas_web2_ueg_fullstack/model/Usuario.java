@@ -1,7 +1,6 @@
 package br_ueg_trindade.lucas_web2_ueg_fullstack.model;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.fasterxml.jackson.annotation.JsonManagedReference;
 import jakarta.persistence.*;
 import java.util.HashSet;
 import java.util.Set;
@@ -18,6 +17,9 @@ public class Usuario {
     @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     private String senha;
     private String email;
+
+    /** Função na oficina: Gerente, Mecânico Geral, Eletricista, Lanterneiro, Atendente */
+    private String cargo;
 
     @ManyToMany
     @JoinTable(
@@ -36,6 +38,11 @@ public class Usuario {
         this.senha = senha;
     }
 
+    public Usuario(String nome, String username, String email, String senha, String cargo) {
+        this(nome, username, email, senha);
+        this.cargo = cargo;
+    }
+
     // Getters e Setters
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
@@ -51,6 +58,9 @@ public class Usuario {
 
     public String getEmail() { return email; }
     public void setEmail(String email) { this.email = email; }
+
+    public String getCargo() { return cargo; }
+    public void setCargo(String cargo) { this.cargo = cargo; }
 
     public Set<Permissao> getPermissoes() { return permissoes; }
     public void setPermissoes(Set<Permissao> permissoes) { this.permissoes = permissoes; }

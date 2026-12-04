@@ -1,7 +1,9 @@
 package br_ueg_trindade.lucas_web2_ueg_fullstack.service;
 
 import br_ueg_trindade.lucas_web2_ueg_fullstack.model.Carro;
+import br_ueg_trindade.lucas_web2_ueg_fullstack.model.Cliente;
 import br_ueg_trindade.lucas_web2_ueg_fullstack.repository.CarroRepository;
+import br_ueg_trindade.lucas_web2_ueg_fullstack.repository.ClienteRepository;
 import br_ueg_trindade.lucas_web2_ueg_fullstack.repository.OrdemServicoRepository;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -24,6 +26,9 @@ class CarroServiceTest {
 
     @Mock
     private OrdemServicoRepository ordemServicoRepository;
+
+    @Mock
+    private ClienteRepository clienteRepository;
 
     @InjectMocks
     private CarroService carroService;
@@ -51,16 +56,21 @@ class CarroServiceTest {
     @Test
     @DisplayName("Deve salvar um carro com sucesso")
     void deveCriarCarroComSucesso() {
+        Cliente cliente = new Cliente("Roberto", "52998224725", null, null);
+        cliente.setId(1L);
         Carro carro = new Carro();
         carro.setModelo("Civic");
-        carro.setPlaca("ABC1D23");
+        carro.setPlaca("abc1d23");
+        carro.setCliente(cliente);
 
+        when(clienteRepository.findById(1L)).thenReturn(Optional.of(cliente));
         when(carroRepository.save(any(Carro.class))).thenReturn(carro);
 
         Carro resultado = carroService.criar(carro);
 
         assertNotNull(resultado);
         assertEquals("Civic", resultado.getModelo());
+        assertEquals("ABC1D23", resultado.getPlaca());
         verify(carroRepository, times(1)).save(carro);
     }
 
@@ -91,5 +101,15 @@ class CarroServiceTest {
         carroService.excluir(2L);
 
         verify(carroRepository, times(1)).deleteById(2L);
+    }
+
+    @Test
+    @DisplayName("Não deve cadastrar veículo sem cliente")
+    void naoDeveCriarCarroSemCliente() {
+        Carro carro = new Carro("Fiat", "Uno", 2015, "TST9Z99");
+
+        IllegalArgumentException erro = assertThrows(IllegalArgumentException.class, () -> carroService.criar(carro));
+        assertEquals("Informe o cliente (dono) do veículo.", erro.getMessage());
+        verify(carroRepository, never()).save(any());
     }
 }

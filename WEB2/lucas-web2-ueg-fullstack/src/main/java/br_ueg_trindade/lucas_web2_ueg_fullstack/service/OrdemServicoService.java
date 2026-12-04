@@ -2,9 +2,11 @@ package br_ueg_trindade.lucas_web2_ueg_fullstack.service;
 
 import br_ueg_trindade.lucas_web2_ueg_fullstack.model.Carro;
 import br_ueg_trindade.lucas_web2_ueg_fullstack.model.OrdemServico;
+import br_ueg_trindade.lucas_web2_ueg_fullstack.model.Usuario;
 import br_ueg_trindade.lucas_web2_ueg_fullstack.repository.CarroRepository;
 import br_ueg_trindade.lucas_web2_ueg_fullstack.repository.ItemServicoRepository;
 import br_ueg_trindade.lucas_web2_ueg_fullstack.repository.OrdemServicoRepository;
+import br_ueg_trindade.lucas_web2_ueg_fullstack.repository.UsuarioRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -28,6 +30,9 @@ public class OrdemServicoService {
     @Autowired
     private CarroRepository carroRepository;
 
+    @Autowired
+    private UsuarioRepository usuarioRepository;
+
     public List<OrdemServico> listarTodas() {
         return ordemServicoRepository.findAll();
     }
@@ -40,7 +45,7 @@ public class OrdemServicoService {
     public OrdemServico criar(OrdemServico os) {
         os.setId(null);
         preencherDados(os, os);
-        os.setValorTotal(BigDecimal.ZERO); // o total só muda via itens
+        os.setValorTotal(BigDecimal.ZERO); // o total só muda via itens (ItemServicoService)
         return ordemServicoRepository.save(os);
     }
 
@@ -71,8 +76,15 @@ public class OrdemServicoService {
         Carro carro = carroRepository.findById(origem.getCarro().getId())
                 .orElseThrow(() -> new IllegalArgumentException("Veículo não encontrado."));
 
+        if (origem.getMecanico() == null || origem.getMecanico().getId() == null) {
+            throw new IllegalArgumentException("Informe o mecânico responsável pela ordem de serviço.");
+        }
+        Usuario mecanico = usuarioRepository.findById(origem.getMecanico().getId())
+                .orElseThrow(() -> new IllegalArgumentException("Mecânico responsável não encontrado."));
+
         destino.setStatus(status);
         destino.setCarro(carro);
+        destino.setMecanico(mecanico);
         destino.setDescricaoProblema(origem.getDescricaoProblema());
         destino.setDataAbertura(origem.getDataAbertura() != null ? origem.getDataAbertura() : LocalDate.now());
     }

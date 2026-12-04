@@ -15,8 +15,8 @@ public class CarroController {
     private CarroService carroService;
 
     @GetMapping
-    public List<Carro> getAllCarros() {
-        return carroService.listarTodos();
+    public List<Carro> getAllCarros(@RequestParam(required = false) Long clienteId) {
+        return clienteId == null ? carroService.listarTodos() : carroService.listarPorCliente(clienteId);
     }
 
     @GetMapping("/{id}")
