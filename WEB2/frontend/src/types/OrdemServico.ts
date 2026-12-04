@@ -1,4 +1,5 @@
 import type { Carro } from "./Carro";
+import type { MembroEquipe } from "./Usuario";
 
 export type StatusOS = "ABERTA" | "EM_ANDAMENTO" | "CONCLUIDA";
 
@@ -15,4 +16,5 @@ export interface OrdemServico {
   status: StatusOS;
   valorTotal: number;
   carro: Carro;
+  mecanico: MembroEquipe | null;
 }

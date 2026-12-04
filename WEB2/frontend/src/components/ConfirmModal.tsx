@@ -6,6 +6,9 @@ interface ConfirmModalProps {
   titulo: string;
   mensagem: string;
   textoConfirmar?: string;
+  /** "perigo" (vermelho) para exclusões, "primario" (azul) para salvar edições */
+  variante?: "perigo" | "primario";
+  processando?: boolean;
   onConfirmar: () => void;
   onCancelar: () => void;
 }
@@ -15,6 +18,8 @@ export default function ConfirmModal({
   titulo,
   mensagem,
   textoConfirmar = "Confirmar",
+  variante = "perigo",
+  processando = false,
   onConfirmar,
   onCancelar,
 }: ConfirmModalProps) {
@@ -45,9 +50,9 @@ export default function ConfirmModal({
         </h2>
         <p className="mb-6 text-gray-600">{mensagem}</p>
         <div className="flex justify-end gap-2">
-          <Botao variante="neutro" onClick={onCancelar}>Cancelar</Botao>
-          <Botao variante="perigo" onClick={onConfirmar} autoFocus>
-            {textoConfirmar}
+          <Botao variante="neutro" onClick={onCancelar} disabled={processando}>Cancelar</Botao>
+          <Botao variante={variante} onClick={onConfirmar} disabled={processando} autoFocus>
+            {processando ? "Aguarde..." : textoConfirmar}
           </Botao>
         </div>
       </div>

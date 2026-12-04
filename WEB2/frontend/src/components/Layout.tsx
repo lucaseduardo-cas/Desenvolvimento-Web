@@ -18,19 +18,12 @@ export default function Layout() {
   return (
     <div className="min-h-screen bg-gray-100 text-gray-800">
       <nav className="bg-blue-600 shadow">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-2 px-4 py-3">
-          <span className="mr-4 text-lg font-bold text-white">Sistema</span>
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-2 px-4 py-3">
+          <span className="mr-4 text-lg font-bold text-white">Oficina</span>
           <NavLink to="/" end className={linkClass}>Home</NavLink>
-          {temPapel("ADMIN") && (
-            <>
-              <NavLink to="/usuarios" className={linkClass}>Usuários</NavLink>
-              <NavLink to="/permissoes" className={linkClass}>Permissões</NavLink>
-              <NavLink to="/atribuir-permissoes" className={linkClass}>Atribuir Permissões</NavLink>
-            </>
-          )}
-          <NavLink to="/carros" className={linkClass}>Veículos</NavLink>
+          {temPapel("ADMIN") && <NavLink to="/usuarios" className={linkClass}>Equipe</NavLink>}
+          <NavLink to="/clientes" className={linkClass}>Clientes e Veículos</NavLink>
           <NavLink to="/ordens-servico" className={linkClass}>Ordens de Serviço</NavLink>
-          <NavLink to="/itens-servico" className={linkClass}>Peças / Serviços</NavLink>
 
           <div className="ml-auto flex items-center gap-3">
             {sessao && <span className="text-sm text-blue-100">Olá, {sessao.nome}</span>}
@@ -44,7 +37,7 @@ export default function Layout() {
         </div>
       </nav>
 
-      <main className="mx-auto max-w-5xl p-4">
+      <main className="mx-auto max-w-6xl p-4">
         <Outlet />
       </main>
     </div>
